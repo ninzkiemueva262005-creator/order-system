@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Code Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #4A0E1A 0%, #0F0F0F 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: #FFFFF0;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #0F0F0F;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #4A0E1A;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #0F0F0F;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #D4AF37;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #4A0E1A;
+        }
+
+        .info-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .generate-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #D4AF37 0%, #F4D03F 100%);
+            color: #0F0F0F;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .generate-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .qr-output {
+            display: none;
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px solid #e0e0e0;
+            text-align: center;
+        }
+
+        .qr-output.show {
+            display: block;
+        }
+
+        .qr-code-container {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            border: 3px solid #D4AF37;
+            display: inline-block;
+            margin: 20px 0;
+        }
+
+        .table-info {
+            font-size: 24px;
+            font-weight: bold;
+            color: #4A0E1A;
+            margin-bottom: 20px;
+        }
+
+        .url-display {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 8px;
+            word-break: break-all;
+            font-size: 12px;
+            color: #666;
+            margin: 15px 0;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .download-btn {
+            background: #D4AF37;
+            color: #0F0F0F;
+        }
+
+        .download-btn:hover {
+            background: #C5A028;
+        }
+
+        .print-btn {
+            background: #4A0E1A;
+            color: #FFFFF0;
+        }
+
+        .print-btn:hover {
+            background: #3A0814;
+        }
+
+        .new-btn {
+            background: #0F0F0F;
+            color: #D4AF37;
+        }
+
+        .new-btn:hover {
+            background: #1F1F1F;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .container {
+                box-shadow: none;
+                max-width: 100%;
+            }
+            .input-group, .info-box, .generate-btn, .action-buttons, h1, .subtitle {
+                display: none;
+            }
+            .qr-output {
+                display: block !important;
+                border-top: none;
+                padding: 40px;
+            }
+            .table-info {
+                font-size: 48px;
+            }
+            .qr-code-container {
+                border: 3px solid #333;
+                padding: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🍽️ QR Code Generator</h1>
+        <p class="subtitle">Create table QR codes for your restaurant</p>
+
+        <div class="input-group">
+            <label for="menuUrl">Your Menu URL (from Netlify)</label>
+            <input type="url" id="menuUrl" placeholder="https://your-restaurant.netlify.app/menu.html" required>
+        </div>
+
+        <div class="input-group">
+            <label for="tableNumber">Table Number</label>
+            <input type="number" id="tableNumber" min="1" placeholder="1" required>
+        </div>
+
+        <div class="info-box">
+            💡 <strong>Tip:</strong> Your menu URL should be the Netlify URL where you deployed your restaurant app. Make sure to include "/menu.html" at the end.
+        </div>
+
+        <button class="generate-btn" onclick="generateQR()">Generate QR Code</button>
+
+        <div class="qr-output" id="qrOutput">
+            <div class="table-info" id="tableInfo"></div>
+            <div class="qr-code-container">
+                <div id="qrcode"></div>
+            </div>
+            <div class="url-display" id="urlDisplay"></div>
+            <div class="action-buttons">
+                <button class="action-btn download-btn" onclick="downloadQR()">📥 Download</button>
+                <button class="action-btn print-btn" onclick="printQR()">🖨️ Print</button>
+                <button class="action-btn new-btn" onclick="reset()">🔄 New QR Code</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script>
+        let qrCodeInstance = null;
+
+        function generateQR() {
+            const menuUrl = document.getElementById('menuUrl').value.trim();
+            const tableNumber = document.getElementById('tableNumber').value.trim();
+
+            if (!menuUrl || !tableNumber) {
+                alert('Please fill in both fields!');
+                return;
+            }
+
+            // Validate URL
+            try {
+                new URL(menuUrl);
+            } catch (e) {
+                alert('Please enter a valid URL (e.g., https://your-site.netlify.app/menu.html)');
+                return;
+            }
+
+            // Build the complete URL with table parameter
+            const completeUrl = `${menuUrl}${menuUrl.includes('?') ? '&' : '?'}table=${tableNumber}`;
+
+            // Clear previous QR code if exists
+            const qrContainer = document.getElementById('qrcode');
+            qrContainer.innerHTML = '';
+
+            // Generate new QR code
+            qrCodeInstance = new QRCode(qrContainer, {
+                text: completeUrl,
+                width: 300,
+                height: 300,
+                colorDark: "#000000",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+
+            // Update display
+            document.getElementById('tableInfo').textContent = `Table ${tableNumber}`;
+            document.getElementById('urlDisplay').textContent = completeUrl;
+            document.getElementById('qrOutput').classList.add('show');
+
+            // Scroll to output
+            setTimeout(() => {
+                document.getElementById('qrOutput').scrollIntoView({ behavior: 'smooth' });
+            }, 100);
+        }
+
+        function downloadQR() {
+            const canvas = document.querySelector('#qrcode canvas');
+            const tableNumber = document.getElementById('tableNumber').value;
+            
+            if (!canvas) {
+                alert('Please generate a QR code first!');
+                return;
+            }
+
+            // Convert canvas to blob and download
+            canvas.toBlob(function(blob) {
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `table-${tableNumber}-qr-code.png`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                window.URL.revokeObjectURL(url);
+            });
+        }
+
+        function printQR() {
+            window.print();
+        }
+
+        function reset() {
+            document.getElementById('qrOutput').classList.remove('show');
+            document.getElementById('tableNumber').value = '';
+            document.getElementById('tableNumber').focus();
+        }
+
+        // Allow Enter key to generate
+        document.getElementById('tableNumber').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                generateQR();
+            }
+        });
+    </script>
+</body>
+</html>

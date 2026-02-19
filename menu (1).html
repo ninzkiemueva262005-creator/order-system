@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurant Menu</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #4A0E1A 0%, #0F0F0F 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: #FFFFF0;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4A0E1A 0%, #D4AF37 100%);
+            color: #FFFFF0;
+            padding: 30px 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .table-info {
+            background: rgba(255,255,255,0.2);
+            padding: 10px 20px;
+            border-radius: 20px;
+            display: inline-block;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .menu-section {
+            padding: 20px;
+        }
+
+        .category {
+            margin-bottom: 30px;
+        }
+
+        .category-title {
+            font-size: 22px;
+            color: #4A0E1A;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #D4AF37;
+        }
+
+        .menu-item {
+            background: #f8f9fa;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: transform 0.2s;
+        }
+
+        .menu-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .item-info {
+            flex: 1;
+        }
+
+        .item-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .item-description {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .item-price {
+            font-size: 16px;
+            color: #D4AF37;
+            font-weight: bold;
+        }
+
+        .add-btn {
+            background: #4A0E1A;
+            color: #D4AF37;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        .add-btn:hover {
+            background: #3A0814;
+        }
+
+        .cart-container {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 40px);
+            max-width: 500px;
+            z-index: 1000;
+        }
+
+        .cart-button {
+            background: #D4AF37;
+            color: #0F0F0F;
+            border: none;
+            padding: 18px;
+            border-radius: 12px;
+            width: 100%;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4);
+            transition: all 0.3s;
+        }
+
+        .cart-button:hover {
+            background: #C5A028;
+            transform: translateY(-2px);
+        }
+
+        .cart-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .cart-count {
+            background: #FFFFF0;
+            color: #4A0E1A;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 16px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #FFFFF0;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            color: #333;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 30px;
+            cursor: pointer;
+            color: #999;
+            line-height: 1;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .cart-item-info {
+            flex: 1;
+        }
+
+        .cart-item-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .cart-item-price {
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .cart-item-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .qty-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .qty-display {
+            font-size: 18px;
+            font-weight: bold;
+            min-width: 30px;
+            text-align: center;
+        }
+
+        .cart-total {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .place-order-btn {
+            width: 100%;
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background 0.3s;
+        }
+
+        .place-order-btn:hover {
+            background: #218838;
+        }
+
+        .place-order-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .success-message {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .success-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+
+        .success-message h2 {
+            color: #28a745;
+            margin-bottom: 10px;
+        }
+
+        .success-message p {
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🍽️ Restaurant Menu</h1>
+            <div class="table-info" id="tableInfo">Table 1</div>
+        </div>
+
+        <div class="menu-section" id="menuSection">
+            <div class="loading">Loading menu...</div>
+        </div>
+    </div>
+
+    <div class="cart-container">
+        <button class="cart-button" id="viewCartBtn" onclick="openCart()" disabled>
+            View Cart <span class="cart-count" id="cartCount">0</span>
+        </button>
+    </div>
+
+    <div class="modal" id="cartModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Your Order</h2>
+                <button class="close-btn" onclick="closeCart()">&times;</button>
+            </div>
+            <div id="cartItems"></div>
+            <div id="orderSuccess" style="display: none;">
+                <div class="success-message">
+                    <div class="success-icon">✅</div>
+                    <h2>Order Placed Successfully!</h2>
+                    <p>Your order has been sent to the kitchen.</p>
+                    <button class="place-order-btn" onclick="closeSuccessAndRefresh()">Continue</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    
+    <script src="config.js"></script>
+    <script>
+        let cart = [];
+        let tableNumber = 1;
+        let database;
+        let menuItems = {};
+
+        // Default menu items (fallback)
+        const defaultMenu = {
+            'Main Course': [
+                { name: 'Classic Burger', description: 'Beef patty, lettuce, tomato, cheese', price: 199.00 },
+                { name: 'Grilled Chicken Pasta', description: 'Creamy alfredo sauce with herbs', price: 299.00 },
+                { name: 'Caesar Salad', description: 'Romaine, parmesan, croutons, dressing', price: 149.00 }
+            ],
+            'Drinks': [
+                { name: 'Fresh Lemonade', description: 'Freshly squeezed lemons', price: 79.00 },
+                { name: 'Iced Coffee', description: 'Cold brew with ice', price: 99.00 },
+                { name: 'Soft Drink', description: 'Coke, Sprite, or Fanta', price: 59.00 }
+            ],
+            'Desserts': [
+                { name: 'Chocolate Cake', description: 'Rich chocolate with ganache', price: 119.00 },
+                { name: 'Ice Cream Sundae', description: 'Vanilla ice cream with toppings', price: 99.00 }
+            ]
+        };
+
+        // Initialize Firebase
+        if (typeof firebaseConfig !== 'undefined') {
+            try {
+                firebase.initializeApp(firebaseConfig);
+                database = firebase.database();
+                console.log('Firebase initialized successfully');
+                loadMenuFromFirebase();
+            } catch (error) {
+                console.error('Firebase initialization error:', error);
+                displayDefaultMenu();
+            }
+        } else {
+            console.warn('Firebase config not found, using default menu');
+            displayDefaultMenu();
+        }
+
+        // Get table number from URL parameter
+        function getTableNumber() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const table = urlParams.get('table');
+            // FIXED: Remove upper limit restriction
+            if (table && parseInt(table) >= 1) {
+                tableNumber = parseInt(table);
+            }
+            document.getElementById('tableInfo').textContent = `Table ${tableNumber}`;
+        }
+
+        function loadMenuFromFirebase() {
+            if (database) {
+                database.ref('menuItems').on('value', (snapshot) => {
+                    const customItems = snapshot.val() || {};
+                    mergeAndDisplayMenu(customItems);
+                });
+            } else {
+                displayDefaultMenu();
+            }
+        }
+
+        function mergeAndDisplayMenu(customItems) {
+            // If admin has added custom items, show ONLY those
+            if (customItems && Object.keys(customItems).length > 0) {
+                const menu = {};
+                Object.values(customItems).forEach(item => {
+                    if (!menu[item.category]) {
+                        menu[item.category] = [];
+                    }
+                    menu[item.category].push(item);
+                });
+                displayMenu(menu);
+            } else {
+                // No admin items yet — show a friendly empty state instead of hardcoded defaults
+                const menuSection = document.getElementById('menuSection');
+                menuSection.innerHTML = `
+                    <div style="text-align:center; padding: 60px 20px; color: #999;">
+                        <div style="font-size: 60px; margin-bottom: 20px;">🍽️</div>
+                        <h3 style="color: #4A0E1A; margin-bottom: 10px;">Menu coming soon</h3>
+                        <p>The restaurant is still setting up their menu.<br>Please check back shortly!</p>
+                    </div>
+                `;
+            }
+        }
+
+        function displayDefaultMenu() {
+            const menuSection = document.getElementById('menuSection');
+            menuSection.innerHTML = `
+                <div style="text-align:center; padding: 60px 20px; color: #999;">
+                    <div style="font-size: 60px; margin-bottom: 20px;">🍽️</div>
+                    <h3 style="color: #4A0E1A; margin-bottom: 10px;">Menu coming soon</h3>
+                    <p>The restaurant is still setting up their menu.<br>Please check back shortly!</p>
+                </div>
+            `;
+        }
+
+        function displayMenu(menu) {
+            const menuSection = document.getElementById('menuSection');
+            let html = '';
+
+            const categoryEmojis = {
+                'Main Course': '🍖',
+                'Drinks': '🍹',
+                'Desserts': '🍰',
+                'Appetizers': '🥗',
+                'Side Dish': '🍟',
+                'Soup': '🍲',
+                'Salad': '🥗'
+            };
+
+            Object.keys(menu).forEach(category => {
+                const emoji = categoryEmojis[category] || '🍽️';
+                html += `
+                    <div class="category">
+                        <div class="category-title">${emoji} ${category}</div>
+                `;
+
+                menu[category].forEach(item => {
+                    html += `
+                        <div class="menu-item">
+                            <div class="item-info">
+                                <div class="item-name">${item.name}</div>
+                                ${item.description ? `<div class="item-description">${item.description}</div>` : ''}
+                                <div class="item-price">₱${parseFloat(item.price).toFixed(2)}</div>
+                            </div>
+                            <button class="add-btn" onclick="addToCart('${item.name}', ${item.price})">Add</button>
+                        </div>
+                    `;
+                });
+
+                html += `</div>`;
+            });
+
+            menuSection.innerHTML = html;
+        }
+
+        function addToCart(itemName, price) {
+            const existingItem = cart.find(item => item.name === itemName);
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                cart.push({ name: itemName, price: price, quantity: 1 });
+            }
+            updateCartUI();
+        }
+
+        function removeFromCart(itemName) {
+            cart = cart.filter(item => item.name !== itemName);
+            updateCartUI();
+            renderCart();
+        }
+
+        function updateQuantity(itemName, change) {
+            const item = cart.find(item => item.name === itemName);
+            if (item) {
+                item.quantity += change;
+                if (item.quantity <= 0) {
+                    removeFromCart(itemName);
+                } else {
+                    updateCartUI();
+                    renderCart();
+                }
+            }
+        }
+
+        function updateCartUI() {
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            document.getElementById('cartCount').textContent = totalItems;
+            document.getElementById('viewCartBtn').disabled = totalItems === 0;
+        }
+
+        function openCart() {
+            renderCart();
+            document.getElementById('cartModal').classList.add('active');
+        }
+
+        function closeCart() {
+            document.getElementById('cartModal').classList.remove('active');
+        }
+
+        function renderCart() {
+            const cartItemsDiv = document.getElementById('cartItems');
+            
+            if (cart.length === 0) {
+                cartItemsDiv.innerHTML = '<div class="empty-cart">Your cart is empty</div>';
+                return;
+            }
+
+            let html = '';
+            let total = 0;
+
+            cart.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                html += `
+                    <div class="cart-item">
+                        <div class="cart-item-info">
+                            <div class="cart-item-name">${item.name}</div>
+                            <div class="cart-item-price">₱${item.price.toFixed(2)}</div>
+                        </div>
+                        <div class="cart-item-actions">
+                            <button class="qty-btn" onclick="updateQuantity('${item.name}', -1)">-</button>
+                            <div class="qty-display">${item.quantity}</div>
+                            <button class="qty-btn" onclick="updateQuantity('${item.name}', 1)">+</button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += `
+                <div class="cart-total">
+                    <span>Total:</span>
+                    <span>₱${total.toFixed(2)}</span>
+                </div>
+                <button class="place-order-btn" id="placeOrderBtn" onclick="placeOrder()">Place Order</button>
+            `;
+
+            cartItemsDiv.innerHTML = html;
+        }
+
+        async function placeOrder() {
+            const orderBtn = document.getElementById('placeOrderBtn');
+            orderBtn.disabled = true;
+            orderBtn.textContent = 'Placing order...';
+
+            const order = {
+                table: tableNumber,
+                items: cart,
+                total: cart.reduce((sum, item) => sum + (item.price * item.quantity), 0),
+                timestamp: new Date().toISOString(),
+                status: 'pending'
+            };
+
+            try {
+                if (database) {
+                    // Save to Firebase
+                    await database.ref('orders').push(order);
+                } else {
+                    // Fallback to localStorage
+                    let orders = JSON.parse(localStorage.getItem('restaurantOrders') || '[]');
+                    order.id = Date.now().toString();
+                    orders.push(order);
+                    localStorage.setItem('restaurantOrders', JSON.stringify(orders));
+                }
+
+                // Show success message
+                document.getElementById('cartItems').style.display = 'none';
+                document.getElementById('orderSuccess').style.display = 'block';
+
+                // Clear cart
+                cart = [];
+                updateCartUI();
+            } catch (error) {
+                console.error('Error placing order:', error);
+                alert('Error placing order. Please try again.');
+                orderBtn.disabled = false;
+                orderBtn.textContent = 'Place Order';
+            }
+        }
+
+        function closeSuccessAndRefresh() {
+            document.getElementById('orderSuccess').style.display = 'none';
+            document.getElementById('cartItems').style.display = 'block';
+            closeCart();
+        }
+
+        // Initialize
+        getTableNumber();
+        updateCartUI();
+    </script>
+</body>
+</html>
